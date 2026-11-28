@@ -76,7 +76,7 @@ details.rv>summary .n{font-weight:400;font-size:13px;color:var(--mute)}
     <div><label for="mode">Mode</label>
       <select id="mode"><option>Flashing Text</option><option>Typing</option><option>Typing (English → Romaji)</option><option>Full Review</option></select></div>
     <div><label for="type">Type</label>
-      <select id="type"><option>All Alphabets</option><option>Hiragana</option><option>Katakana</option><option>Numbers</option><option>Numbers (Kanji)</option><option>Kanji</option><option>Midterm Katakana</option><option>Misc vocab</option><option>Sentences</option><option>Vocab 1</option><option>Vocab 2</option><option>Vocab 3</option><option>Vocab 4</option><option>Vocab 5</option><option>Vocab 6</option><option>Vocab 7</option><option>All Vocabs</option><option>Particles</option></select></div>
+      <select id="type"><option>All Alphabets</option><option>Hiragana</option><option>Katakana</option><option>Numbers</option><option>Numbers (Kanji)</option><option>Kanji</option><option>Midterm Katakana</option><option>Misc vocab</option><option>Sentences</option><option>Vocab 1</option><option>Vocab 2</option><option>Vocab 3</option><option>Vocab 4</option><option>Vocab 5</option><option>Vocab 6</option><option>Vocab 7</option><option>Vocab 8</option><option>All Vocabs</option><option>Particles</option></select></div>
     <div><label for="speed">Seconds per card</label>
       <input id="speed" type="number" value="3" min="0.5" step="0.5"></div>
     <div><label for="timer">Session timer (s)</label>
@@ -590,6 +590,70 @@ const vocab7 = vocab(`
 *もちろん|mochiron|of course
 *よかったら|yokattara|if you like`);
 
+const vocab8 = vocab(`
+# Nouns
+はれ|hare|sunny weather|晴れ
+あめ|ame|rain|雨
+くもり|kumori|cloudy weather|曇り
+ゆき|yuki|snow|雪
+てんきよほう|tenki yohoo|weather forecast|天気予報
+きおん|kion|temperature (weather—not used for things)|気温
+なつ|natsu|summer|夏
+ふゆ|fuyu|winter|冬
+けさ|kesa|this morning|今朝
+あさって|asatte|the day after tomorrow
+まいしゅう|maishuu|every week|毎週
+こんげつ|kongetsu|this month|今月
+らいげつ|raigetsu|next month|来月
+かいしゃいん|kaishain|office worker|会社員
+しごと|shigoto|job; work; occupation|仕事
+カメラ|kamera|camera
+カラオケ|karaoke|karaoke
+ところ|tokoro|place|所
+*トマト|tomato|tomato
+はし|hashi|chopsticks
+パーティー|paatii|party
+*バーベキュー|baabekyuu|barbecue
+ホームステイ|hoomusutei|homestay; living with a local family
+おふろ|ofuro|bath|お風呂
+スペイン|supein|Spain
+*なにか|nanika|something|何か
+# な-adjectives
+*じょうず（な）|joozu|skillful; good at... (〜が)|上手
+へた（な）|heta|clumsy; poor at... (〜が)|下手
+ゆうめい（な）|yuumee|famous|有名
+# U-verbs
+あらう|arau|to wash (〜を)|洗う
+*いう|iu|to say|言う
+*いる|iru|to need (〜が)
+*おそくなる|osoku naru|to be late|遅くなる
+おふろにはいる|ofuro ni hairu|to take a bath|お風呂に入る
+*おもう|omou|to think|思う
+*きる|kiru|to cut (〜を)|切る
+*つくる|tsukuru|to make (〜を)|作る
+（あめ／ゆきが）ふる|furu/ame ga furu/yuki ga furu|(rain/snow) falls|（雨／雪が）降る
+*もっていく|motte iku|to take (a thing) (〜を)|持っていく
+# Ru-verbs
+すてる|suteru|to throw away (〜を)|捨てる
+*はじめる|hajimeru|to begin (〜を)|始める
+# Irregular Verbs
+うんてんする|unten suru|to drive (〜を)|運転する
+せんたくする|sentaku suru|to do laundry (〜を)|洗濯する
+そうじする|sooji suru|to clean (〜を)|掃除する
+*りょうりする|ryoori suru|to cook|料理する
+# Adverbs and Other Expressions
+うん|un|uh-huh; yes
+ううん|uun|uh-uh; no
+いつも|itsumo|always
+おそく|osoku|(do something) late|遅く
+*かんぱい|kanpai|Cheers! (a toast)|乾杯
+*みんなで|minna de|all (of the people) together
+*ざんねん（ですね）|zannen/zannen desu ne|That's too bad.|残念（ですね）
+*まだ + negative|mada|not... yet
+〜について|ni tsuite|about...; concerning...
+〜ど|do|... degrees (temperature)|〜度
+どう|doo|how`);
+
 const numbers = vocab(`
 ゼロ|zero/rei|0
 いち|ichi|1
@@ -879,7 +943,7 @@ const particles = vocab(`
 へや（ ）ねます。|de|で · I sleep in the room.`);
 
 const seen = new Set();
-const allVocabs = [...vocab1, ...vocab2, ...vocab3, ...vocab4, ...vocab5, ...vocab6, ...vocab7].filter(x => {
+const allVocabs = [...vocab1, ...vocab2, ...vocab3, ...vocab4, ...vocab5, ...vocab6, ...vocab7, ...vocab8].filter(x => {
   const k = x.c + x.t.toLowerCase();
   return seen.has(k) ? false : seen.add(k);
 });
@@ -887,7 +951,7 @@ const allVocabs = [...vocab1, ...vocab2, ...vocab3, ...vocab4, ...vocab5, ...voc
 const LISTS = {
   "All Alphabets": [...hiragana, ...katakana],
   "Hiragana": hiragana, "Katakana": katakana, "Numbers": numbers, "Numbers (Kanji)": numbersKanji, "Kanji": kanji4, "Midterm Katakana": midtermKatakana, "Misc vocab": misc, "Sentences": sentences,
-  "Vocab 1": vocab1, "Vocab 2": vocab2, "Vocab 3": vocab3, "Vocab 4": vocab4, "Vocab 5": vocab5, "Vocab 6": vocab6, "Vocab 7": vocab7,
+  "Vocab 1": vocab1, "Vocab 2": vocab2, "Vocab 3": vocab3, "Vocab 4": vocab4, "Vocab 5": vocab5, "Vocab 6": vocab6, "Vocab 7": vocab7, "Vocab 8": vocab8,
   "All Vocabs": allVocabs,
   "Particles": particles
 };
@@ -900,7 +964,7 @@ const shown = x => SHOW_ALL.has(typeEl.value) ? x.a.join(" / ") : x.a[0];
 const REVIEW = [
   ["Alphabets", [["Hiragana", hiragana, true], ["Katakana", katakana, true]]],
   ["Numbers", [["Numbers", numbers], ["Numbers (Kanji)", numbersKanji]]],
-  ["Vocabulary", [["Lesson 1 Vocabulary", vocab1], ["Lesson 2 Vocabulary", vocab2], ["Lesson 3 Vocabulary", vocab3], ["Lesson 4 Vocabulary", vocab4], ["Lesson 5 Vocabulary", vocab5], ["Lesson 6 Vocabulary", vocab6], ["Lesson 7 Vocabulary", vocab7]]],
+  ["Vocabulary", [["Lesson 1 Vocabulary", vocab1], ["Lesson 2 Vocabulary", vocab2], ["Lesson 3 Vocabulary", vocab3], ["Lesson 4 Vocabulary", vocab4], ["Lesson 5 Vocabulary", vocab5], ["Lesson 6 Vocabulary", vocab6], ["Lesson 7 Vocabulary", vocab7], ["Lesson 8 Vocabulary", vocab8]]],
   ["Kanji", [["Kanji", kanji4]]],
   ["Katakana", [["Midterm Katakana", midtermKatakana]]],
   ["Misc vocab", [["Misc vocab", misc]]],
@@ -912,7 +976,7 @@ let reviewBuilt = false;
 function buildReview() {
   if (reviewBuilt) return;
   reviewBuilt = true;
-  reviewBody.append(mkEl("div", "rv-en", "＊ = the word appears in the textbook dialogue (as marked on the Lesson 1-7 vocabulary pages)"));
+  reviewBody.append(mkEl("div", "rv-en", "＊ = the word appears in the textbook dialogue (as marked on the Lesson 1-8 vocabulary pages)"));
   for (const [cat, sets] of REVIEW) {
     reviewBody.append(mkEl("div", "rv-cat", cat));
     for (const [name, list, tiles] of sets) {
