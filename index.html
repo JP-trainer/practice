@@ -99,7 +99,7 @@ details.rv>summary .n{font-weight:400;font-size:13px;color:var(--mute)}
 
   <div class="status">
     <span>Time <strong id="time">0</strong></span>
-    <span>Score <strong id="score">—</strong></span>
+    <span>Count <strong id="score">0</strong></span>
   </div>
 </div>
 
@@ -709,6 +709,21 @@ const kanji4 = vocab(`
 学|gaku/mana|learning|▶ がく がっ  ▷ まな
 外|gai/soto|outside|▶ がい  ▷ そと
 国|koku/goku/kuni|country|▶ こく ごく こっ  ▷ くに
+# More Kanji (4)
+京|kyou|capital|▶ きょう
+子|shi/ko|child|▶ し  ▷ こ
+小|shou/chii|small|▶ しょう  ▷ ちい
+会|kai/a|to meet|▶ かい  ▷ あ
+社|sha/ja|company|▶ しゃ じゃ
+父|fu/chichi/tou|father|▶ ふ  ▷ ちち とう
+母|bo/haha/kaa|mother|▶ ぼ  ▷ はは かあ
+高|kou/taka|high|▶ こう  ▷ たか
+校|kou|school|▶ こう
+毎|mai|every|▶ まい
+語|go|word|▶ ご
+文|bun|sentence|▶ ぶん
+帰|ki/kae|to return|▶ き  ▷ かえ
+入|nyuu/hai/i/iri|to enter|▶ にゅう  ▷ はい い いり
 # Days of the week
 月曜日|getsuyoubi|Monday
 火曜日|kayoubi|Tuesday
@@ -897,7 +912,7 @@ let reviewBuilt = false;
 function buildReview() {
   if (reviewBuilt) return;
   reviewBuilt = true;
-  reviewBody.append(mkEl("div", "rv-en", "＊ = the word appears in the textbook dialogue (as marked on the Lesson 1-6 vocabulary pages)"));
+  reviewBody.append(mkEl("div", "rv-en", "＊ = the word appears in the textbook dialogue (as marked on the Lesson 1-7 vocabulary pages)"));
   for (const [cat, sets] of REVIEW) {
     reviewBody.append(mkEl("div", "rv-cat", cat));
     for (const [name, list, tiles] of sets) {
@@ -950,6 +965,7 @@ let current = null, previous = null, deck = [];
 let charTimer, fbTimer, stopTimer, tick;
 let startTime = 0, correct = 0, total = 0;
 let missed = new Map();
+const pass = new Set();      // cards shown in the current pass through the deck (drives the counter)
 
 const isReview = () => modeEl.value === "Full Review";
 const isTyping = () => modeEl.value.startsWith("Typing");
@@ -987,6 +1003,7 @@ const matchesRomaji = val => { const n = normalize(val), k = keyOf(current); ret
 /* ---------- DECK (shuffled, no repeats until all seen) ---------- */
 function draw() {
   if (!deck.length) {
+    pass.clear();                                  // a new pass through the whole list starts the count again
     deck = [...getList()];
     for (let i = deck.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -1046,7 +1063,7 @@ function start() {
   if (!isTyping() && (!timer || timer <= 0)) { alert("Please enter a valid timer."); return; }
 
   running = true; waiting = false; paused = false; previous = null; deck = [];
-  correct = 0; total = 0; missed.clear(); startTime = Date.now();
+  correct = 0; total = 0; pass.clear(); missed.clear(); startTime = Date.now();
   startBtn.textContent = "Stop"; startBtn.classList.add("stop");
   answer.hidden = !isTyping();
   pauseBtn.hidden = isTyping(); pauseBtn.textContent = "Pause";
@@ -1082,6 +1099,7 @@ function showNext() {
   waiting = false; hint.hidden = true;
 
   current = draw(); previous = current;
+  pass.add(current); updateScore();
   if (eng()) charEl.textContent = promptOf(current); else setWord(charEl, current); fit();
   ansEl.textContent = ""; transEl.textContent = "";
   answer.value = ""; answer.className = "";
@@ -1141,13 +1159,9 @@ function updateSession() {
   timeEl.textContent = Math.ceil(left);
 }
 
+// counter: cards shown so far in this pass / number of cards in the selected type
 function updateScore() {
-  if (isTyping()) {
-    const pct = total ? ` (${Math.round(correct / total * 100)}%)` : "";
-    scoreEl.textContent = `${correct} / ${total}${pct}`;
-  } else {
-    scoreEl.textContent = total ? `${total} cards` : "—";
-  }
+  scoreEl.textContent = `${pass.size} / ${getList().length}`;
 }
 
 /* ---------- SETTINGS ---------- */
@@ -1162,7 +1176,7 @@ function syncUI() {
   ansEl.textContent = ""; transEl.textContent = "";
   answer.hidden = true; answer.value = ""; answer.className = "";
   timeEl.textContent = isTyping() ? "∞" : "0";
-  correct = 0; total = 0; deck = [];
+  correct = 0; total = 0; deck = []; pass.clear();
   updateScore();
 }
 
