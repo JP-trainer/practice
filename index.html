@@ -929,6 +929,21 @@ const particles = vocab(`
 いえ（ ）ごはんをたべます。|de|で · I eat at home.
 へや（ ）ねます。|de|で · I sleep in the room.`);
 
+// Kanji forms of vocabulary words (the kanji column on the vocabulary pages) join the Kanji option, grouped by lesson.
+// Kanji that are already in the Kanji set (single kanji, weekday words) are not repeated.
+const vocabKanji = (() => {
+  const have = new Set(kanji4.map(x => x.c)), byKey = new Map(), out = [];
+  [vocab1, vocab2, vocab3, vocab4, vocab5, vocab6, vocab7, vocab8].forEach((L, i) => L.forEach(x => {
+    if (!x.k || have.has(x.k)) return;
+    const key = x.k + "|" + x.a[0], ex = byKey.get(key);
+    if (ex) { if (x.t && !ex.t.includes(x.t)) ex.t += " / " + x.t; return; }   // same word in two lessons: keep one card, join the meanings
+    const item = { c: x.k, a: x.a, t: x.t, g: "Vocabulary kanji · Lesson " + (i + 1), star: false };
+    byKey.set(key, item); out.push(item);
+  }));
+  return out;
+})();
+const kanjiAll = [...kanji4, ...vocabKanji];
+
 const seen = new Set();
 const allVocabs = [...vocab1, ...vocab2, ...vocab3, ...vocab4, ...vocab5, ...vocab6, ...vocab7, ...vocab8].filter(x => {
   const k = x.c + x.t.toLowerCase();
@@ -937,7 +952,7 @@ const allVocabs = [...vocab1, ...vocab2, ...vocab3, ...vocab4, ...vocab5, ...voc
 
 const LISTS = {
   "All Alphabets": [...hiragana, ...katakana],
-  "Hiragana": hiragana, "Katakana": katakana, "Numbers": numbers, "Numbers (Kanji)": numbersKanji, "Kanji": kanji4, "Midterm Katakana": midtermKatakana, "Misc vocab": misc, "Sentences": sentences,
+  "Hiragana": hiragana, "Katakana": katakana, "Numbers": numbers, "Numbers (Kanji)": numbersKanji, "Kanji": kanjiAll, "Midterm Katakana": midtermKatakana, "Misc vocab": misc, "Sentences": sentences,
   "Vocab 1": vocab1, "Vocab 2": vocab2, "Vocab 3": vocab3, "Vocab 4": vocab4, "Vocab 5": vocab5, "Vocab 6": vocab6, "Vocab 7": vocab7, "Vocab 8": vocab8,
   "All Vocabs": allVocabs,
   "Particles": particles
@@ -952,7 +967,7 @@ const REVIEW = [
   ["Alphabets", [["Hiragana", hiragana, true], ["Katakana", katakana, true]]],
   ["Numbers", [["Numbers", numbers], ["Numbers (Kanji)", numbersKanji]]],
   ["Vocabulary", [["Lesson 1 Vocabulary", vocab1], ["Lesson 2 Vocabulary", vocab2], ["Lesson 3 Vocabulary", vocab3], ["Lesson 4 Vocabulary", vocab4], ["Lesson 5 Vocabulary", vocab5], ["Lesson 6 Vocabulary", vocab6], ["Lesson 7 Vocabulary", vocab7], ["Lesson 8 Vocabulary", vocab8]]],
-  ["Kanji", [["Kanji", kanji4]]],
+  ["Kanji", [["Kanji", kanjiAll]]],
   ["Katakana", [["Midterm Katakana", midtermKatakana]]],
   ["Misc vocab", [["Misc vocab", misc]]],
   ["Sentences", [["Sentences", sentences]]],
