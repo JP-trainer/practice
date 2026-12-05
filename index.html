@@ -24,6 +24,7 @@ input:disabled{opacity:.45}
 .card{position:relative;margin:18px 0 14px;min-height:250px;padding:28px 18px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:default}
 .bar{position:absolute;top:0;left:0;height:5px;width:0;background:var(--accent)}
 #character{font-family:"Klee One","UD Digi Kyokasho N-R","UD デジタル 教科書体 N-R",system-ui,"Hiragino Sans","Noto Sans JP",sans-serif;font-size:68px;font-weight:600;line-height:1.15;max-width:100%;overflow-wrap:anywhere}
+#kanji{margin-top:2px;font-family:"Klee One","UD Digi Kyokasho N-R",system-ui,"Hiragino Sans","Noto Sans JP",sans-serif;font-size:26px;font-weight:600;color:var(--mute);overflow-wrap:anywhere}
 #correctAnswer{min-height:34px;margin-top:10px;font-size:26px;font-weight:700;color:var(--ok)}
 #translation{min-height:24px;margin-top:4px;font-size:17px;color:var(--mute)}
 .hint{position:absolute;bottom:8px;font-size:12px;color:var(--mute)}
@@ -88,6 +89,7 @@ details.rv>summary .n{font-weight:400;font-size:13px;color:var(--mute)}
   <div class="card" id="card">
     <div class="bar" id="bar"></div>
     <div id="character">あ</div>
+    <div id="kanji"></div>
     <div id="correctAnswer"></div>
     <div id="translation"></div>
     <div class="hint" id="hint" hidden>Press Enter or tap the card for the next one</div>
@@ -1034,7 +1036,7 @@ function applyReviewMode() {
 /* ---------- ELEMENTS ---------- */
 const $ = id => document.getElementById(id);
 const modeEl = $("mode"), typeEl = $("type"), speedEl = $("speed"), timerEl = $("timer");
-const charEl = $("character"), ansEl = $("correctAnswer"), transEl = $("translation");
+const kanjiEl = $("kanji"), charEl = $("character"), ansEl = $("correctAnswer"), transEl = $("translation");
 const answer = $("answer"), startBtn = $("startButton"), timeEl = $("time"), scoreEl = $("score");
 const bar = $("bar"), hint = $("hint"), card = $("card"), pauseBtn = $("pauseButton");
 const HINT = hint.textContent;
@@ -1079,6 +1081,8 @@ function setWord(el, x) {
   if (x.star) { const m = document.createElement("span"); m.className = "star"; m.textContent = "＊"; el.append(m); }
 }
 const keyOf = x => promptOf(x).toLowerCase();
+// the kanji spelling of a vocabulary word, shown under the word
+const setKanji = x => { kanjiEl.textContent = x && x.k && !/[▶▷]/.test(x.k) ? x.k : ""; };
 // accepts the romaji of any card that shares the same prompt (e.g. two words that both mean "yes")
 const matchesRomaji = val => { const n = normalize(val), k = keyOf(current); return getList().some(x => keyOf(x) === k && x.a.some(y => normalize(y) === n)); };
 
@@ -1167,7 +1171,7 @@ function stop() {
   step = null; paused = false; pauseBtn.hidden = true; pauseBtn.textContent = "Pause"; hint.textContent = HINT;
   resetBar();
   startBtn.textContent = "Start"; startBtn.classList.remove("stop");
-  charEl.textContent = "—"; fit(); ansEl.textContent = ""; hint.hidden = true;
+  charEl.textContent = "—"; setKanji(null); fit(); ansEl.textContent = ""; hint.hidden = true;
   transEl.textContent = wasRunning && missed.size
     ? "Review: " + [...missed.values()].join("   ") : "";
   answer.hidden = true; answer.value = ""; answer.className = "";
@@ -1182,7 +1186,7 @@ function showNext() {
 
   const drawn = draw(); current = isGrammar() && !drawn.isGrammarCard ? grammarCard(drawn) : drawn; previous = current;
   pass.add(current); updateScore();
-  if (eng()) charEl.textContent = promptOf(current); else setWord(charEl, current); fit();
+  if (eng()) { charEl.textContent = promptOf(current); setKanji(null); } else { setWord(charEl, current); setKanji(current); } fit();
   ansEl.textContent = ""; transEl.textContent = isGrammar() ? current.prompt : "";
   answer.value = ""; answer.className = "";
 
@@ -1229,7 +1233,7 @@ function reveal(ok) {
     deck.splice(Math.max(0, deck.length - 3 - Math.floor(Math.random() * 3)), 0, current);
   }
   ansEl.textContent = shown(current);
-  if (eng()) setWord(transEl, current); else transEl.textContent = current.t || "";
+  if (eng()) { setWord(transEl, current); setKanji(current); } else transEl.textContent = current.t || "";
   hint.hidden = false;
   updateScore();
 }
@@ -1316,7 +1320,7 @@ function grammarCard(w) {
     const cut = Math.max(base.lastIndexOf("を"), base.lastIndexOf("に"));      // たばこをすう, おふろにはいる: the verb alone also counts
     if (cut > 0 && cut < base.length - 1) { const vb = base.slice(cut + 1), vf = verbForms(vb, kind).find(x => x[0] === f[0]); if (vf) answers.push(toRomaji(vf[1])); }
   }
-  return { c: w.c, star: w.star, g: w.g, a: [...new Set(answers)], t: f[1] + " · " + f[0], prompt: f[0] + " — " + w.t, isGrammarCard: true };
+  return { c: w.c, k: w.k, star: w.star, g: w.g, a: [...new Set(answers)], t: f[1] + " · " + f[0], prompt: f[0] + " — " + w.t, isGrammarCard: true };
 }
 
 /* ---------- STATUS ---------- */
@@ -1339,7 +1343,7 @@ function save() {
 function syncUI() {
   applyReviewMode();
   timerEl.disabled = isTyping();
-  setWord(charEl, getList()[0]); fit();
+  setWord(charEl, getList()[0]); setKanji(getList()[0]); fit();
   ansEl.textContent = ""; transEl.textContent = "";
   answer.hidden = true; answer.value = ""; answer.className = "";
   timeEl.textContent = isTyping() ? "∞" : "0";
