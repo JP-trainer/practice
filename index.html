@@ -77,7 +77,7 @@ details.rv>summary .n{font-weight:400;font-size:13px;color:var(--mute)}
     <div><label for="mode">Mode</label>
       <select id="mode"><option>Flashing Text</option><option>Typing</option><option>Typing (English → Romaji)</option><option>Grammar</option><option>Full Review</option></select></div>
     <div><label for="type">Type</label>
-      <select id="type"><option>All Alphabets</option><option>Hiragana</option><option>Katakana</option><option>Numbers</option><option>Numbers (Kanji)</option><option>Kanji</option><option>Midterm Katakana</option><option>Misc vocab</option><option>Sentences</option><option>Vocab 1</option><option>Vocab 2</option><option>Vocab 3</option><option>Vocab 4</option><option>Vocab 5</option><option>Vocab 6</option><option>Vocab 7</option><option>Vocab 8</option><option>All Vocabs</option><option>Particles</option></select></div>
+      <select id="type"><option>All Alphabets</option><option>Hiragana</option><option>Katakana</option><option>Numbers</option><option>Numbers (Kanji)</option><option>Kanji</option><option>Midterm Katakana</option><option>Misc vocab</option><option>Sentences</option><option>Vocab 1</option><option>Vocab 2</option><option>Vocab 3</option><option>Vocab 4</option><option>Vocab 5</option><option>Vocab 6</option><option>Vocab 7</option><option>Vocab 8</option><option>Vocab 9</option><option>All Vocabs</option><option>Particles</option></select></div>
     <div><label for="speed">Seconds per card</label>
       <input id="speed" type="number" value="3" min="0.5" step="0.5"></div>
     <div><label for="timer">Session timer (s)</label>
@@ -656,6 +656,71 @@ const vocab8 = vocab(`
 〜ど|do|... degrees (temperature)|〜度
 どう|doo|how`);
 
+const vocab9 = vocab(`
+# Nouns
+たんご|tango|word; vocabulary|単語
+さくぶん|sakubun|essay; composition|作文
+しけん|shiken|exam|試験
+てがみ|tegami|letter|手紙
+メール|meeru|e-mail
+ギター|gitaa|guitar
+ピアノ|piano|piano
+コンサート|konsaato|concert
+*チケット|chiketto|ticket
+*かぶき|kabuki|Kabuki; traditional Japanese theatrical art|歌舞伎
+スキー|sukii|ski
+*おべんとう|obentoo|boxed lunch|お弁当
+ピザ|piza|pizza
+びょうき|byooki|illness; sickness|病気
+くすり|kusuri|medicine|薬
+いいこ|iiko|good child|いい子
+いろ|iro|color|色
+こんど|kondo|near future|今度
+せんげつ|sengetsu|last month|先月
+きょねん|kyonen|last year|去年
+# い-adjectives
+あおい|aoi|blue|青い
+あかい|akai|red|赤い
+くろい|kuroi|black|黒い
+しろい|shiroi|white|白い
+さびしい|sabishii|lonely|寂しい
+わかい|wakai|young|若い
+# な-adjective
+いじわる（な）|ijiwaru|mean-spirited|意地悪
+# U-verbs
+おどる|odoru|to dance|踊る
+おわる|owaru|(something) ends (〜が)|終わる
+くすりをのむ|kusuri o nomu|to take medicine|薬を飲む
+にんきがある|ninki ga aru|to be popular|人気がある
+はじまる|hajimaru|(something) begins (〜が)|始まる
+ひく|hiku|to play (a string instrument or piano) (〜を)|弾く
+*もらう|morau|to get (from somebody) (person に thing を)
+# Ru-verbs
+おぼえる|oboeru|to memorize (〜を)|覚える
+*でる|deru|(1) to appear; to attend (〜に) (2) to exit (〜を)|出る
+# Irregular Verbs
+うんどうする|undoo suru|to exercise|運動する
+さんぽする|sanpo suru|to take a walk|散歩する
+# Adverbs and Other Expressions
+そう|soo|(I think) so
+*〜から|kara|from...
+*〜まで|made|to (a place/a time)
+*ぜひ|zehi|by all means|是非
+*ところで|tokorode|by the way
+*みんな|minna|all
+*もう|moo|already
+# Numbers (used to count small items)
+*ひとつ|hitotsu|one|一つ
+*ふたつ|futatsu|two|二つ
+みっつ|mittsu|three|三つ
+よっつ|yottsu|four|四つ
+いつつ|itsutsu|five|五つ
+むっつ|muttsu|six|六つ
+ななつ|nanatsu|seven|七つ
+やっつ|yattsu|eight|八つ
+ここのつ|kokonotsu|nine|九つ
+とお|too|ten|十`);
+
 const numbers = vocab(`
 ゼロ|zero/rei|0
 いち|ichi|1
@@ -867,7 +932,6 @@ const misc = vocab(`
 どうぶつ|doubutsu/dobutsu|animal
 き|ki|tree
 いいですね|iidesune|sounds good
-ぜひ|zehi|absolutely
 すしや|sushiya|sushi restaurant
 キス|kisu|kiss
 かぎ|kagi|key
@@ -966,8 +1030,8 @@ const particles = vocab(`
 // Kanji that are already in the Kanji set (single kanji, weekday words) are not repeated.
 const vocabKanji = (() => {
   const have = new Set(kanji4.map(x => x.c)), byKey = new Map(), out = [];
-  [vocab1, vocab2, vocab3, vocab4, vocab5, vocab6, vocab7, vocab8].forEach((L, i) => L.forEach(x => {
-    if (!x.k || have.has(x.k)) return;
+  [vocab1, vocab2, vocab3, vocab4, vocab5, vocab6, vocab7, vocab8, vocab9].forEach((L, i) => L.forEach(x => {
+    if (!x.k || have.has(x.k) || /^[一二三四五六七八九十百千万]$/.test(x.k)) return;
     const key = x.k + "|" + x.a[0], ex = byKey.get(key);
     if (ex) { if (x.t && !ex.t.includes(x.t)) ex.t += " / " + x.t; return; }   // same word in two lessons: keep one card, join the meanings
     const item = { c: x.k, a: x.a, t: x.t, g: "Vocabulary kanji · Lesson " + (i + 1), star: false };
@@ -978,7 +1042,7 @@ const vocabKanji = (() => {
 const kanjiAll = [...kanji4, ...vocabKanji];
 
 const seen = new Set();
-const allVocabs = [...vocab1, ...vocab2, ...vocab3, ...vocab4, ...vocab5, ...vocab6, ...vocab7, ...vocab8].filter(x => {
+const allVocabs = [...vocab1, ...vocab2, ...vocab3, ...vocab4, ...vocab5, ...vocab6, ...vocab7, ...vocab8, ...vocab9].filter(x => {
   const k = x.c + x.t.toLowerCase();
   return seen.has(k) ? false : seen.add(k);
 });
@@ -986,7 +1050,7 @@ const allVocabs = [...vocab1, ...vocab2, ...vocab3, ...vocab4, ...vocab5, ...voc
 const LISTS = {
   "All Alphabets": [...hiragana, ...katakana],
   "Hiragana": hiragana, "Katakana": katakana, "Numbers": numbers, "Numbers (Kanji)": numbersKanji, "Kanji": kanjiAll, "Midterm Katakana": midtermKatakana, "Misc vocab": misc, "Sentences": sentences,
-  "Vocab 1": vocab1, "Vocab 2": vocab2, "Vocab 3": vocab3, "Vocab 4": vocab4, "Vocab 5": vocab5, "Vocab 6": vocab6, "Vocab 7": vocab7, "Vocab 8": vocab8,
+  "Vocab 1": vocab1, "Vocab 2": vocab2, "Vocab 3": vocab3, "Vocab 4": vocab4, "Vocab 5": vocab5, "Vocab 6": vocab6, "Vocab 7": vocab7, "Vocab 8": vocab8, "Vocab 9": vocab9,
   "All Vocabs": allVocabs,
   "Particles": particles
 };
@@ -999,7 +1063,7 @@ const shown = x => SHOW_ALL.has(typeEl.value) ? x.a.join(" / ") : x.a[0];
 const REVIEW = [
   ["Alphabets", [["Hiragana", hiragana, true], ["Katakana", katakana, true]]],
   ["Numbers", [["Numbers", numbers], ["Numbers (Kanji)", numbersKanji]]],
-  ["Vocabulary", [["Lesson 1 Vocabulary", vocab1], ["Lesson 2 Vocabulary", vocab2], ["Lesson 3 Vocabulary", vocab3], ["Lesson 4 Vocabulary", vocab4], ["Lesson 5 Vocabulary", vocab5], ["Lesson 6 Vocabulary", vocab6], ["Lesson 7 Vocabulary", vocab7], ["Lesson 8 Vocabulary", vocab8]]],
+  ["Vocabulary", [["Lesson 1 Vocabulary", vocab1], ["Lesson 2 Vocabulary", vocab2], ["Lesson 3 Vocabulary", vocab3], ["Lesson 4 Vocabulary", vocab4], ["Lesson 5 Vocabulary", vocab5], ["Lesson 6 Vocabulary", vocab6], ["Lesson 7 Vocabulary", vocab7], ["Lesson 8 Vocabulary", vocab8], ["Lesson 9 Vocabulary", vocab9]]],
   ["Kanji", [["Kanji", kanjiAll]]],
   ["Katakana", [["Midterm Katakana", midtermKatakana]]],
   ["Misc vocab", [["Misc vocab", misc]]],
@@ -1011,7 +1075,7 @@ let reviewBuilt = false;
 function buildReview() {
   if (reviewBuilt) return;
   reviewBuilt = true;
-  reviewBody.append(mkEl("div", "rv-en", "＊ = the word appears in the textbook dialogue (as marked on the Lesson 1-8 vocabulary pages)"));
+  reviewBody.append(mkEl("div", "rv-en", "＊ = the word appears in the textbook dialogue (as marked on the Lesson 1-9 vocabulary pages)"));
   for (const [cat, sets] of REVIEW) {
     reviewBody.append(mkEl("div", "rv-cat", cat));
     for (const [name, list, tiles] of sets) {
@@ -1295,7 +1359,7 @@ function verbForms(base, kind) {
   if (kind === "irr" && base.endsWith("くる")) { const h = base.slice(0, -2); return verbSet(h + "き", h + "きて", h + "こない"); }
   if (kind === "ru") { const h = base.slice(0, -1); return verbSet(h, h + "て", h + "ない"); }
   const h = base.slice(0, -1), last = base.slice(-1);
-  if (base === "ある") { const f = verbSet("あり", "あって", "ない"); f[1][1] = "ありません"; return f; }
+  if (base.endsWith("ある")) { const h2 = base.slice(0, -2); return verbSet(h2 + "あり", h2 + "あって", h2 + "ない"); }
   const te = base.endsWith("いく") ? base.slice(0, -2) + "いって" : h + U_TE[last];
   return verbSet(h + U_I[last], te, h + U_A[last] + "ない");
 }
