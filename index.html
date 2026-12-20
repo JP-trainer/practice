@@ -1348,10 +1348,11 @@ const U_TE = { う:"って", つ:"って", る:"って", む:"んで", ぶ:"ん�
 const asTa = te => te.replace(/て$/, "た").replace(/で$/, "だ");
 function verbSet(stemI, te, nai) {
   return [
-    ["ます-form (polite present)", stemI + "ます"], ["ません (polite negative)", stemI + "ません"],
-    ["ました (polite past)", stemI + "ました"], ["ませんでした (polite past negative)", stemI + "ませんでした"],
-    ["て-form", te], ["ない-form (plain negative)", nai], ["た-form (plain past)", asTa(te)],
-    ["なかった (plain past negative)", nai.replace(/ない$/, "なかった")]
+    ["present affirmative, polite form", stemI + "ます"], ["present negative, polite form", stemI + "ません"],
+    ["past affirmative, polite form", stemI + "ました"], ["past negative, polite form", stemI + "ませんでした"],
+    ["te form", te], ["te iru, polite form", te + "います"],
+    ["present negative, plain form", nai], ["past affirmative, plain form", asTa(te)],
+    ["past negative, plain form", nai.replace(/ない$/, "なかった")]
   ];
 }
 function verbForms(base, kind) {
@@ -1366,16 +1367,16 @@ function verbForms(base, kind) {
 function adjForms(base, kind) {
   if (kind === "i") {
     const st = base.replace(/いい$/, "よい").slice(0, -1);                    // いい, かっこいい ... use よい
-    return [["present negative, polite (〜くないです)", st + "くないです"], ["past, polite (〜かったです)", st + "かったです"],
-      ["past negative, polite (〜くなかったです)", st + "くなかったです"], ["present negative, plain (〜くない)", st + "くない"],
-      ["past, plain (〜かった)", st + "かった"], ["past negative, plain (〜くなかった)", st + "くなかった"],
-      ["て-form (〜くて)", st + "くて"], ["adverb (〜く)", st + "く"]];
+    return [["present negative, polite form", st + "くないです"], ["past affirmative, polite form", st + "かったです"],
+      ["past negative, polite form", st + "くなかったです"], ["present negative, plain form", st + "くない"],
+      ["past affirmative, plain form", st + "かった"], ["past negative, plain form", st + "くなかった"],
+      ["kute form", st + "くて"], ["adverb form", st + "く"]];
   }
-  return [["present affirmative, polite (〜です)", base + "です"], ["present negative, polite (〜じゃないです)", base + "じゃないです"],
-    ["past, polite (〜でした)", base + "でした"], ["past negative, polite (〜じゃなかったです)", base + "じゃなかったです"],
-    ["て-form (〜で)", base + "で"], ["adverb (〜に)", base + "に"], ["present affirmative, plain (〜だ)", base + "だ"],
-    ["present negative, plain (〜じゃない)", base + "じゃない"], ["past, plain (〜だった)", base + "だった"],
-    ["past negative, plain (〜じゃなかった)", base + "じゃなかった"]];
+  return [["present affirmative, polite form", base + "です"], ["present negative, polite form", base + "じゃないです"],
+    ["past affirmative, polite form", base + "でした"], ["past negative, polite form", base + "じゃなかったです"],
+    ["de form", base + "で"], ["adverb form", base + "に"], ["present affirmative, plain form", base + "だ"],
+    ["present negative, plain form", base + "じゃない"], ["past affirmative, plain form", base + "だった"],
+    ["past negative, plain form", base + "じゃなかった"]];
 }
 // which words can be conjugated, going by the vocabulary page headings
 const wordKind = x => !x.g ? null : /^U-verb/.test(x.g) ? "u" : /^Ru-verb/.test(x.g) ? "ru" : /^Irregular/.test(x.g) ? "irr"
